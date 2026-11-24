@@ -5,11 +5,13 @@ import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
 
+import 'df_notification_config.dart';
 import 'df_reminder.dart';
 import 'df_reminder_schedule.dart';
 import 'df_reminder_service.dart';
 
-DfReminderService createReminderService() => WebReminderService();
+DfReminderService createReminderService({DfNotificationConfig? config}) =>
+    WebReminderService(config: config);
 
 /// Web implementation using the browser Notification API.
 ///
@@ -23,6 +25,12 @@ DfReminderService createReminderService() => WebReminderService();
 /// notification click does not hand back a payload the way a cold app launch
 /// does, so [consumePendingPayload] always returns `null` on web.
 class WebReminderService implements DfReminderService {
+  WebReminderService({DfNotificationConfig? config})
+      : _config = config ?? const DfNotificationConfig();
+
+  // Configuration kept for uniform API surface.
+  // ignore: unused_field
+  final DfNotificationConfig _config;
   final Map<int, Timer> _timers = {};
 
   @override
@@ -42,6 +50,24 @@ class WebReminderService implements DfReminderService {
   }
 
   @override
+  Future<void> show(
+    int id,
+    String title,
+    String body, {
+    DfNotificationChannel channel = DfNotificationChannel.defaultChannel,
+    String? payload,
+  }) async {
+    if (web.Notification.permission != 'granted') return;
+    web.Notification(
+      title,
+      web.NotificationOptions(
+        body: body,
+        tag: 'df-reminder-$id',
+      ),
+    );
+  }
+
+  @override
   Future<void> schedule(DfReminder reminder) async {
     _timers.remove(reminder.id)?.cancel();
 
@@ -57,22 +83,17 @@ class WebReminderService implements DfReminderService {
 
     _timers[reminder.id] = Timer(delay, () {
       _timers.remove(reminder.id);
-      _show(reminder);
+      show(
+        reminder.id,
+        reminder.title,
+        reminder.body,
+        channel: reminder.channel,
+        payload: reminder.payload,
+      );
       if (reminder.repeat != DfReminderRepeat.none) {
         schedule(reminder.copyWith(scheduledAt: fireAt));
       }
     });
-  }
-
-  void _show(DfReminder reminder) {
-    if (web.Notification.permission != 'granted') return;
-    web.Notification(
-      reminder.title,
-      web.NotificationOptions(
-        body: reminder.body,
-        tag: 'df-reminder-${reminder.id}',
-      ),
-    );
   }
 
   @override

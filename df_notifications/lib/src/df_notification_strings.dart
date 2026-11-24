@@ -19,6 +19,7 @@ class DfNotificationStrings {
     this.enabledMessage = 'Notifications enabled.',
     this.permissionDeniedMessage = 'Notification permission was not granted.',
     this.disabledMessage = 'Notifications disabled.',
+    this.defaultActionName = 'Open',
   });
 
   /// German strings constructor.
@@ -35,6 +36,7 @@ class DfNotificationStrings {
     this.permissionDeniedMessage =
         'Benachrichtigungsberechtigung wurde nicht erteilt.',
     this.disabledMessage = 'Benachrichtigungen deaktiviert.',
+    this.defaultActionName = 'Öffnen',
   });
 
   /// Heading of the soft-ask sheet, shown before the OS permission prompt.
@@ -65,6 +67,9 @@ class DfNotificationStrings {
   /// SnackBar message shown when notifications are disabled.
   final String disabledMessage;
 
+  /// Default action name (e.g. for Linux notification action).
+  final String defaultActionName;
+
   /// Returns a copy of these strings with the given fields replaced.
   DfNotificationStrings copyWith({
     String? primingTitle,
@@ -76,6 +81,7 @@ class DfNotificationStrings {
     String? enabledMessage,
     String? permissionDeniedMessage,
     String? disabledMessage,
+    String? defaultActionName,
   }) {
     return DfNotificationStrings(
       primingTitle: primingTitle ?? this.primingTitle,
@@ -88,6 +94,7 @@ class DfNotificationStrings {
       permissionDeniedMessage:
           permissionDeniedMessage ?? this.permissionDeniedMessage,
       disabledMessage: disabledMessage ?? this.disabledMessage,
+      defaultActionName: defaultActionName ?? this.defaultActionName,
     );
   }
 }

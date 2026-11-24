@@ -35,6 +35,23 @@ await service.schedule(DfReminder(
   payload: 'diary_new_entry',
 ));
 
+// Immediately show a notification without scheduling:
+await service.show(
+  1,
+  'New message',
+  'From Alice: Hello!',
+  payload: 'msg:1',
+);
+
+// Or using named parameters / an existing DfReminder:
+await service.showDetails(
+  id: 1,
+  title: 'New message',
+  body: 'From Alice: Hello!',
+  payload: 'msg:1',
+);
+await service.showReminder(reminder);
+
 // Later, e.g. from a settings toggle:
 await service.cancel(DfNotificationIds.slot(0));
 
@@ -254,18 +271,40 @@ const kDailyLearningReminderId = 900002; // was DfNotificationIds.slot(2)
 const kWinBackReminderId = 900004;
 ```
 
+## Configuration
+
+Override [dfNotificationConfigProvider] in `ProviderScope` to customize platform-specific settings, such as Windows App User Model ID (AUMID), Windows notification activation GUID, app name, or Linux default action name:
+
+```dart
+ProviderScope(
+  overrides: [
+    dfNotificationConfigProvider.overrideWithValue(
+      const DfNotificationConfig(
+        windowsAppName: 'Data Fortress Mail',
+        windowsAppUserModelId: 'com.datafortress.spamfilteringemailclient',
+        windowsGuid: '3213ec97-ef31-411a-ab53-be3ff12f27dd',
+        linuxDefaultActionName: 'Open',
+      ),
+    ),
+  ],
+  child: const MyApp(),
+);
+```
+
 ## What's platform-specific
 
 `DfReminderService` is a conditional-import split, resolved on
 `dart.library.js_interop` (not the deprecated `dart.library.html`, which has
 no Wasm equivalent):
 
-- **Native** (`flutter_local_notifications` + `timezone`): reminders are
-  scheduled at the OS level and fire even when the app is closed. Cold-start
-  and in-session taps are both captured; read them back via
-  `consumePendingPayload()`.
+- **Native** (`flutter_local_notifications` + `timezone`): supports Android,
+  iOS, macOS, Linux, and Windows with platform-guarded initialization. Reminders
+  are scheduled at the OS level (or posted immediately via `show()`) and fire
+  even when the app is closed. Cold-start and in-session taps are captured;
+  read them back via `consumePendingPayload()`.
 - **Web** (browser `Notification` API): a browser can only fire while the
-  tab / installed PWA is running, so scheduling uses in-session `Timer`s.
+  tab / installed PWA is running, so scheduling uses in-session `Timer`s while
+  `show()` directly triggers `web.Notification`.
   Pair this with an in-app "reminders due" surface for anything missed while
   the tab was closed. `consumePendingPayload()` always returns `null` on
   web — a notification click there does not hand back a payload the way a

@@ -1,0 +1,21 @@
+name: df_oauth
+description: Domain-agnostic OAuth2 authorization-code and PKCE client with AppAuth and loopback flows.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.0
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_appauth: ^13.0.0
+  url_launcher: ^6.3.1
+  dio: ^5.7.0
+  crypto: ^3.0.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

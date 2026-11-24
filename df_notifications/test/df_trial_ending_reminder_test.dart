@@ -36,6 +36,15 @@ class _FakeReminderService implements DfReminderService {
 
   @override
   String? consumePendingPayload() => null;
+
+  @override
+  Future<void> show(
+    int id,
+    String title,
+    String body, {
+    DfNotificationChannel channel = DfNotificationChannel.defaultChannel,
+    String? payload,
+  }) async {}
 }
 
 void main() {

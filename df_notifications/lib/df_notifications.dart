@@ -19,6 +19,7 @@
 library;
 
 export 'src/df_notification_ids.dart';
+export 'src/df_notification_config.dart';
 export 'src/df_notification_priming.dart';
 export 'src/df_notification_strings.dart';
 export 'src/df_reminder.dart';

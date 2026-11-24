@@ -36,6 +36,8 @@ class DfSettingsStrings {
     this.versionLabel = 'Version',
     this.supportMailSubject = 'Support request',
     this.noMailApp = 'No mail app is set up on this device.',
+    this.close = 'Close',
+    this.chooseOption = 'Choose option',
   });
 
   /// German strings constructor.
@@ -69,6 +71,8 @@ class DfSettingsStrings {
     this.versionLabel = 'Version',
     this.supportMailSubject = 'Support-Anfrage',
     this.noMailApp = 'Keine E-Mail-App eingerichtet.',
+    this.close = 'Schließen',
+    this.chooseOption = 'Option auswählen',
   });
 
   final String settingsTitle;
@@ -102,4 +106,150 @@ class DfSettingsStrings {
   final String versionLabel;
   final String supportMailSubject;
   final String noMailApp;
+  final String close;
+  final String chooseOption;
+}
+
+/// User-facing copy for choice tiles and pickers such as [DfSettingsChoiceTile].
+@immutable
+class DfSettingsChoiceStrings extends DfSettingsStrings {
+  const DfSettingsChoiceStrings({
+    super.settingsTitle,
+    super.appearanceSectionTitle,
+    super.themeTitle,
+    super.themeDialogTitle,
+    super.themeSystem,
+    super.themeLight,
+    super.themeDark,
+    super.languageSectionTitle,
+    super.languageTitle,
+    super.languageDialogTitle,
+    super.languageSystem,
+    super.legalSectionTitle,
+    super.privacyPolicy,
+    super.termsOfService,
+    super.website,
+    super.contactSupport,
+    super.licenses,
+    super.couldNotOpenLink,
+    super.deleteAccount,
+    super.deleteConfirmTitle,
+    super.deleteConfirmBody,
+    super.keepAccount,
+    super.deleteFailed,
+    super.cancel,
+    super.versionLabel,
+    super.supportMailSubject,
+    super.noMailApp,
+    super.close = 'Close',
+    super.chooseOption = 'Choose option',
+  });
+
+  /// German strings constructor.
+  const DfSettingsChoiceStrings.de({
+    super.settingsTitle,
+    super.appearanceSectionTitle,
+    super.themeTitle,
+    super.themeDialogTitle,
+    super.themeSystem,
+    super.themeLight,
+    super.themeDark,
+    super.languageSectionTitle,
+    super.languageTitle,
+    super.languageDialogTitle,
+    super.languageSystem,
+    super.legalSectionTitle,
+    super.privacyPolicy,
+    super.termsOfService,
+    super.website,
+    super.contactSupport,
+    super.licenses,
+    super.couldNotOpenLink,
+    super.deleteAccount,
+    super.deleteConfirmTitle,
+    super.deleteConfirmBody,
+    super.keepAccount,
+    super.deleteFailed,
+    super.cancel,
+    super.versionLabel,
+    super.supportMailSubject,
+    super.noMailApp,
+    super.close = 'Schließen',
+    super.chooseOption = 'Option auswählen',
+  }) : super.de();
+
+  /// Creates a [DfSettingsChoiceStrings] instance from a generic [DfSettingsStrings].
+  factory DfSettingsChoiceStrings.from(
+    DfSettingsStrings strings, {
+    String? close,
+    String? chooseOption,
+  }) {
+    if (strings is DfSettingsChoiceStrings) {
+      if (close == null && chooseOption == null) {
+        return strings;
+      }
+      return DfSettingsChoiceStrings(
+        settingsTitle: strings.settingsTitle,
+        appearanceSectionTitle: strings.appearanceSectionTitle,
+        themeTitle: strings.themeTitle,
+        themeDialogTitle: strings.themeDialogTitle,
+        themeSystem: strings.themeSystem,
+        themeLight: strings.themeLight,
+        themeDark: strings.themeDark,
+        languageSectionTitle: strings.languageSectionTitle,
+        languageTitle: strings.languageTitle,
+        languageDialogTitle: strings.languageDialogTitle,
+        languageSystem: strings.languageSystem,
+        legalSectionTitle: strings.legalSectionTitle,
+        privacyPolicy: strings.privacyPolicy,
+        termsOfService: strings.termsOfService,
+        website: strings.website,
+        contactSupport: strings.contactSupport,
+        licenses: strings.licenses,
+        couldNotOpenLink: strings.couldNotOpenLink,
+        deleteAccount: strings.deleteAccount,
+        deleteConfirmTitle: strings.deleteConfirmTitle,
+        deleteConfirmBody: strings.deleteConfirmBody,
+        keepAccount: strings.keepAccount,
+        deleteFailed: strings.deleteFailed,
+        cancel: strings.cancel,
+        versionLabel: strings.versionLabel,
+        supportMailSubject: strings.supportMailSubject,
+        noMailApp: strings.noMailApp,
+        close: close ?? strings.close,
+        chooseOption: chooseOption ?? strings.chooseOption,
+      );
+    }
+    return DfSettingsChoiceStrings(
+      settingsTitle: strings.settingsTitle,
+      appearanceSectionTitle: strings.appearanceSectionTitle,
+      themeTitle: strings.themeTitle,
+      themeDialogTitle: strings.themeDialogTitle,
+      themeSystem: strings.themeSystem,
+      themeLight: strings.themeLight,
+      themeDark: strings.themeDark,
+      languageSectionTitle: strings.languageSectionTitle,
+      languageTitle: strings.languageTitle,
+      languageDialogTitle: strings.languageDialogTitle,
+      languageSystem: strings.languageSystem,
+      legalSectionTitle: strings.legalSectionTitle,
+      privacyPolicy: strings.privacyPolicy,
+      termsOfService: strings.termsOfService,
+      website: strings.website,
+      contactSupport: strings.contactSupport,
+      licenses: strings.licenses,
+      couldNotOpenLink: strings.couldNotOpenLink,
+      deleteAccount: strings.deleteAccount,
+      deleteConfirmTitle: strings.deleteConfirmTitle,
+      deleteConfirmBody: strings.deleteConfirmBody,
+      keepAccount: strings.keepAccount,
+      deleteFailed: strings.deleteFailed,
+      cancel: strings.cancel,
+      versionLabel: strings.versionLabel,
+      supportMailSubject: strings.supportMailSubject,
+      noMailApp: strings.noMailApp,
+      close: close ?? strings.close,
+      chooseOption: chooseOption ?? strings.chooseOption,
+    );
+  }
 }
