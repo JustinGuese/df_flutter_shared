@@ -4,6 +4,7 @@ library;
 
 export 'src/paywall_launcher.dart';
 export 'src/paywall_presenter.dart' show DfPaywallResult, DfPaywallPresenter;
+export 'src/rest_entitlement.dart';
 export 'src/revenuecat_config.dart';
 export 'src/revenuecat_providers.dart';
 export 'src/revenuecat_service.dart';

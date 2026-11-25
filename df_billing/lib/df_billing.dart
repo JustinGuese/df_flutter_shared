@@ -36,3 +36,4 @@ export 'src/checkout_links.dart';
 export 'src/debug_billing.dart';
 export 'src/subscription_provider.dart';
 export 'src/subscription_status.dart';
+export 'src/web_purchase_link.dart';

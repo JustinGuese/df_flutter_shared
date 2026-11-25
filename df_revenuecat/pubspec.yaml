@@ -15,6 +15,7 @@ dependencies:
   purchases_flutter: ^11.0.3
   purchases_ui_flutter: ^11.0.3
   shared_preferences: ^2.3.2
+  dio: ^5.7.0
   # Sibling packages are git deps on this repo's `main` — the exact description
   # the apps use. A `path: ../df_x` here would reach a consuming app as a git
   # dep pinned to a commit, which pub then refuses to unify with the app's own
