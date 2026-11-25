@@ -14,6 +14,7 @@ export 'src/async_state.dart';
 export 'src/skeleton.dart';
 
 // Content
+export 'src/avatar.dart';
 export 'src/quick_action_chip.dart';
 export 'src/summary_bullet_list.dart';
 export 'src/keyword_chip_list.dart';

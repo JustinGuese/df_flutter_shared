@@ -11,3 +11,4 @@ export 'src/premium_providers.dart';
 export 'src/pro_widgets.dart';
 export 'src/prompt_chain.dart';
 export 'src/subscription_settings_section.dart';
+export 'src/upsell_sheet.dart';
