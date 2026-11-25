@@ -7,7 +7,7 @@ import 'contracts.dart';
 import 'upsell_sheet.dart';
 
 export 'package:df_feedback_prompt/df_feedback_prompt.dart' show DfCooldown;
-export 'upsell_sheet.dart' show DfUpsellPlan, DfUpsellDismissStyle, DfUpsellSheet;
+export 'upsell_sheet.dart' show DfUpsellSheet;
 
 /// Centralized strings used across the funnel widgets.
 ///

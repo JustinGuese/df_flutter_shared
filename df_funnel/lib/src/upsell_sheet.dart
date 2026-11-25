@@ -8,36 +8,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'contracts.dart';
 import 'pro_widgets.dart';
+import 'upsell_models.dart';
+import 'upsell_parts.dart';
 
-/// Single subscription plan option displayed in [DfUpsellSheet].
-@immutable
-class DfUpsellPlan {
-  const DfUpsellPlan({
-    required this.name,
-    required this.price,
-    this.renewalNote,
-  });
-
-  /// Plan tier name, e.g. "Annual".
-  final String name;
-
-  /// Price display string, e.g. "$39.99 / year".
-  final String price;
-
-  /// Optional renewal / cancellation terms below the name.
-  final String? renewalNote;
-}
-
-/// Visual style and prominence of the dismiss action in [DfUpsellSheet].
-enum DfUpsellDismissStyle {
-  /// Asymmetric subtle text button centered at the bottom (default).
-  textButton,
-
-  /// Side-by-side equal OutlinedButton and FilledButton conforming to honest pricing.
-  equalButton,
-}
+export 'upsell_models.dart';
 
 /// Modal or embedded upsell sheet with optional plan card and honest-pricing controls.
+///
+/// Every parameter added after `perks` is optional and defaults to the original
+/// look: eyebrow, title, perks, one filled CTA and a quiet "later" text button.
 class DfUpsellSheet extends ConsumerWidget {
   const DfUpsellSheet({
     super.key,
@@ -61,25 +40,45 @@ class DfUpsellSheet extends ConsumerWidget {
   final DfPaywallPresenter? paywallPresenter;
   final DfFunnelStrings strings;
   final List<DfPerkItem>? perks;
+
+  /// When set, renders a bordered plan card with name, renewal terms and price.
   final DfUpsellPlan? plan;
+
+  /// Overrides [DfFunnelStrings.upsellTitle].
   final String? headline;
+
+  /// Optional line under the headline.
   final String? subtitle;
+
+  /// Small tertiary text under the perks, above the plan card.
   final String? footnote;
+
+  /// Overrides the trial label and [DfFunnelStrings.upsellCta].
   final String? ctaLabel;
   final DfUpsellDismissStyle dismissStyle;
+
+  /// Defaults to popping the route with [DfPaywallResult.cancelled].
   final VoidCallback? onDismiss;
+
+  /// Pop the enclosing route before running the CTA. Set `false` when the
+  /// sheet is mounted as a page (e.g. a launch-gate paywall step).
   final bool popOnCta;
+
+  /// Show an "x" next to the eyebrow, tooltip = [DfFunnelStrings.upsellLater].
   final bool showCloseButton;
   final VoidCallback? onCta;
 
   static const String defaultCooldownKey = 'df_upsell_sheet_cooldown';
   static const Duration defaultCooldownDuration = Duration(hours: 24);
 
-  /// Shows the upsell bottom sheet modally.
+  /// Shows the upsell bottom sheet modally and resolves the CTA after it closes.
   ///
-  /// Dismiss returns [DfPaywallResult.cancelled].
-  /// CTA returns the result of [onCta] or [paywallPresenter], or [DfPaywallResult.cancelled]
-  /// if neither was given and the launcher reports no purchase.
+  /// Dismiss returns [DfPaywallResult.cancelled]. The CTA closes the sheet,
+  /// then returns the result of [onCta] when it returns a [DfPaywallResult],
+  /// else of [paywallPresenter], else of [DfPaywallLauncher.show]. It never
+  /// reports [DfPaywallResult.purchased] unless one of those said so.
+  /// [onCta] may be any closure; a non-[DfPaywallResult] return counts as
+  /// [DfPaywallResult.cancelled].
   static Future<DfPaywallResult> show(
     BuildContext context, {
     String placement = 'feed_sheet',
@@ -93,11 +92,11 @@ class DfUpsellSheet extends ConsumerWidget {
     String? ctaLabel,
     DfUpsellDismissStyle dismissStyle = DfUpsellDismissStyle.textButton,
     VoidCallback? onDismiss,
-    bool popOnCta = true,
     bool showCloseButton = false,
-    FutureOr<DfPaywallResult> Function()? onCta,
+    FutureOr<Object?> Function()? onCta,
   }) async {
-    final result = await showModalBottomSheet<DfPaywallResult>(
+    var ctaTapped = false;
+    final closed = await showModalBottomSheet<DfPaywallResult>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -116,23 +115,23 @@ class DfUpsellSheet extends ConsumerWidget {
             () => Navigator.of(sheetContext).pop(DfPaywallResult.cancelled),
         popOnCta: false,
         showCloseButton: showCloseButton,
-        onCta: () async {
-          DfPaywallResult res = DfPaywallResult.cancelled;
-          if (onCta != null) {
-            res = await onCta();
-          } else if (paywallPresenter != null) {
-            res = await paywallPresenter(sheetContext, placement: placement);
-          } else {
-            await DfPaywallLauncher.show(sheetContext, placement: placement);
-            res = DfPaywallResult.cancelled;
-          }
-          if (sheetContext.mounted && popOnCta) {
-            Navigator.of(sheetContext).pop(res);
-          }
+        onCta: () {
+          ctaTapped = true;
+          Navigator.of(sheetContext).pop(DfPaywallResult.cancelled);
         },
       ),
     );
-    return result ?? DfPaywallResult.cancelled;
+    if (!ctaTapped) return closed ?? DfPaywallResult.cancelled;
+    if (!context.mounted) return DfPaywallResult.cancelled;
+
+    if (onCta != null) {
+      final result = await onCta();
+      return result is DfPaywallResult ? result : DfPaywallResult.cancelled;
+    }
+    if (paywallPresenter != null) {
+      return paywallPresenter(context, placement: placement);
+    }
+    return DfPaywallLauncher.show(context, placement: placement);
   }
 
   /// Shows the upsell bottom sheet if [cooldown] is ready.
@@ -156,9 +155,8 @@ class DfUpsellSheet extends ConsumerWidget {
     String? ctaLabel,
     DfUpsellDismissStyle dismissStyle = DfUpsellDismissStyle.textButton,
     VoidCallback? onDismiss,
-    bool popOnCta = true,
     bool showCloseButton = false,
-    FutureOr<DfPaywallResult> Function()? onCta,
+    FutureOr<Object?> Function()? onCta,
   }) async {
     final ready = await cooldown.isReady(prefs: prefs);
     if (!ready) return false;
@@ -177,7 +175,6 @@ class DfUpsellSheet extends ConsumerWidget {
       ctaLabel: ctaLabel,
       dismissStyle: dismissStyle,
       onDismiss: onDismiss,
-      popOnCta: popOnCta,
       showCloseButton: showCloseButton,
       onCta: onCta,
     );
@@ -218,10 +215,8 @@ class DfUpsellSheet extends ConsumerWidget {
       }
     }
 
-    void handleCta() async {
-      if (popOnCta) {
-        Navigator.of(context).pop();
-      }
+    Future<void> handleCta() async {
+      if (popOnCta) Navigator.of(context).pop();
       if (onCta != null) {
         onCta!();
       } else if (paywallPresenter != null) {
@@ -230,8 +225,6 @@ class DfUpsellSheet extends ConsumerWidget {
         await DfPaywallLauncher.show(context, placement: placement);
       }
     }
-
-    final effectiveCtaLabel = ctaLabel ?? trial?.startLabel ?? strings.upsellCta;
 
     return Container(
       padding: EdgeInsets.all(df.spacing.lg),
@@ -272,38 +265,7 @@ class DfUpsellSheet extends ConsumerWidget {
                 ),
               ],
               SizedBox(height: df.spacing.md),
-              for (final perk in resolvedPerks)
-                Padding(
-                  padding: EdgeInsets.only(bottom: df.spacing.sm),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(perk.icon, color: df.colors.brand.base, size: 22),
-                      SizedBox(width: df.spacing.md),
-                      Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              if (perk.title.isNotEmpty)
-                                TextSpan(
-                                  text: '${perk.title}  ',
-                                  style: text.titleSmall?.copyWith(
-                                    color: df.colors.textPrimary,
-                                  ),
-                                ),
-                              TextSpan(
-                                text: perk.body,
-                                style: text.bodySmall?.copyWith(
-                                  color: df.colors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              for (final perk in resolvedPerks) UpsellPerkRow(perk: perk),
               if (footnote != null) ...[
                 SizedBox(height: df.spacing.xs),
                 Text(
@@ -313,127 +275,16 @@ class DfUpsellSheet extends ConsumerWidget {
               ],
               if (plan != null) ...[
                 SizedBox(height: df.spacing.md),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: df.spacing.mdPlus,
-                    vertical: df.spacing.md,
-                  ),
-                  decoration: BoxDecoration(
-                    color: df.colors.surface,
-                    borderRadius: df.shape.radiusMd,
-                    border: Border.all(
-                      color: df.colors.brand.base.withValues(alpha: 0.6),
-                      width: 1.5,
-                    ),
-                    boxShadow: df.cardShadow,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              plan!.name,
-                              style: text.titleSmall?.copyWith(
-                                color: df.colors.textPrimary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            if (plan!.renewalNote != null) ...[
-                              SizedBox(height: df.spacing.xxs),
-                              Text(
-                                plan!.renewalNote!,
-                                style: text.bodySmall?.copyWith(
-                                  color: df.colors.textTertiary,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      SizedBox(width: df.spacing.md),
-                      Text(
-                        plan!.price,
-                        style: text.titleSmall?.copyWith(
-                          color: df.colors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                UpsellPlanCard(plan: plan!),
               ],
               SizedBox(height: df.spacing.md),
-              if (dismissStyle == DfUpsellDismissStyle.equalButton)
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: handleDismiss,
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(52),
-                          side: BorderSide(color: df.colors.border),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: df.shape.radiusButton,
-                          ),
-                        ),
-                        child: Text(
-                          strings.upsellLater,
-                          style: TextStyle(
-                            color: df.colors.textPrimary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: df.spacing.md),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: handleCta,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: df.colors.brand.deep,
-                          foregroundColor: df.colors.textOnBrand,
-                          minimumSize: const Size.fromHeight(52),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: df.shape.radiusButton,
-                          ),
-                        ),
-                        child: Text(
-                          effectiveCtaLabel,
-                          style: TextStyle(
-                            color: df.colors.textOnBrand,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              else ...[
-                FilledButton(
-                  onPressed: handleCta,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: df.colors.brand.base,
-                    foregroundColor: df.colors.textOnBrand,
-                    minimumSize: const Size.fromHeight(52),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: df.shape.radiusButton,
-                    ),
-                  ),
-                  child: Text(effectiveCtaLabel),
-                ),
-                Center(
-                  child: TextButton(
-                    onPressed: handleDismiss,
-                    child: Text(
-                      strings.upsellLater,
-                      style: TextStyle(color: df.colors.textTertiary),
-                    ),
-                  ),
-                ),
-              ],
+              UpsellActions(
+                style: dismissStyle,
+                ctaLabel: ctaLabel ?? trial?.startLabel ?? strings.upsellCta,
+                dismissLabel: strings.upsellLater,
+                onCta: handleCta,
+                onDismiss: handleDismiss,
+              ),
             ],
           ),
         ),

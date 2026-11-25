@@ -156,6 +156,59 @@ void main() {
       expect(result, equals(DfPaywallResult.purchased));
     });
 
+    testWidgets('CTA closes the sheet before the presenter runs; plain void onCta still compiles', (tester) async {
+      // Existing callers (e.g. a news app) pass `paywallPresenter` and a void
+      // `onCta`: the sheet must be gone when the paywall opens, never stacked.
+      var homeCurrentDuringPresenter = false;
+      DfPaywallResult? result;
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result = await DfUpsellSheet.show(
+                  context,
+                  paywallPresenter: (ctx, {placement}) async {
+                    // Home route is current again => the sheet route was popped
+                    // (its exit animation may still be painting).
+                    homeCurrentDuringPresenter =
+                        ModalRoute.of(context)?.isCurrent ?? false;
+                    return DfPaywallResult.restored;
+                  },
+                );
+              },
+              child: const Text('Show Sheet'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Show Sheet'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      expect(homeCurrentDuringPresenter, isTrue);
+      expect(result, equals(DfPaywallResult.restored));
+
+      // A `void Function()` onCta (the pre-existing parameter type) must still
+      // be accepted by both statics and counts as "cancelled".
+      BuildContext? ctx;
+      await tester.pumpWidget(
+        _buildTestApp(Builder(builder: (c) {
+          ctx = c;
+          return const SizedBox();
+        })),
+      );
+      var voidCtaRan = false;
+      final shown = DfUpsellSheet.show(ctx!, onCta: () => voidCtaRan = true);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(await shown, DfPaywallResult.cancelled);
+      expect(voidCtaRan, isTrue);
+    });
+
     testWidgets('DfUpsellSheet.maybeShow respects cooldown', (tester) async {
       final prefs = await SharedPreferences.getInstance();
       const cooldown = DfCooldown(
