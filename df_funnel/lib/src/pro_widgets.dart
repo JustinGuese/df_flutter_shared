@@ -1,13 +1,13 @@
-import 'package:df_feedback_prompt/df_feedback_prompt.dart' show DfCooldown;
 import 'package:df_revenuecat/df_revenuecat.dart' hide DfPaywallPresenter;
 import 'package:df_theme/df_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'contracts.dart';
+import 'upsell_sheet.dart';
 
 export 'package:df_feedback_prompt/df_feedback_prompt.dart' show DfCooldown;
+export 'upsell_sheet.dart' show DfUpsellSheet;
 
 /// Centralized strings used across the funnel widgets.
 ///
@@ -236,169 +236,4 @@ class DfProHeroCard extends ConsumerWidget {
   }
 }
 
-/// Contextual "Try Pro free" bottom sheet with configurable cooldown.
-class DfUpsellSheet extends ConsumerWidget {
-  const DfUpsellSheet({
-    super.key,
-    this.placement = 'feed_sheet',
-    this.paywallPresenter,
-    this.strings = const DfFunnelStrings(),
-    this.perks,
-    this.onCta,
-  });
 
-  final String placement;
-  final DfPaywallPresenter? paywallPresenter;
-  final DfFunnelStrings strings;
-  final List<DfPerkItem>? perks;
-  final VoidCallback? onCta;
-
-  static const String defaultCooldownKey = 'df_upsell_sheet_cooldown';
-  static const Duration defaultCooldownDuration = Duration(hours: 24);
-
-  /// Shows the upsell bottom sheet if [cooldown] is ready.
-  ///
-  /// Returns `true` if shown, or `false` if blocked by cooldown.
-  static Future<bool> maybeShow(
-    BuildContext context, {
-    DfCooldown cooldown = const DfCooldown(
-      key: defaultCooldownKey,
-      duration: defaultCooldownDuration,
-    ),
-    SharedPreferences? prefs,
-    String placement = 'feed_sheet',
-    DfPaywallPresenter? paywallPresenter,
-    DfFunnelStrings strings = const DfFunnelStrings(),
-    List<DfPerkItem>? perks,
-    VoidCallback? onCta,
-  }) async {
-    final ready = await cooldown.isReady(prefs: prefs);
-    if (!ready) return false;
-    await cooldown.mark(prefs: prefs);
-    if (!context.mounted) return false;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => DfUpsellSheet(
-        placement: placement,
-        paywallPresenter: paywallPresenter,
-        strings: strings,
-        perks: perks,
-        onCta: onCta,
-      ),
-    );
-    return true;
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final trial = ref.watch(dfTrialOfferProvider).value;
-    final df = context.df;
-    final text = Theme.of(context).textTheme;
-
-    final resolvedPerks =
-        perks ??
-        [
-          DfPerkItem(
-            icon: Icons.block_rounded,
-            title: strings.perkZeroAdsTitle,
-            body: strings.perkZeroAdsBody,
-          ),
-          DfPerkItem(
-            icon: Icons.auto_awesome,
-            title: strings.perkAiAnalystTitle,
-            body: strings.perkAiAnalystBody,
-          ),
-          DfPerkItem(
-            icon: Icons.forum_outlined,
-            title: strings.perkAskAnyStoryTitle,
-            body: strings.perkAskAnyStoryBody,
-          ),
-        ];
-
-    return Container(
-      padding: EdgeInsets.all(df.spacing.lg),
-      decoration: BoxDecoration(
-        color: df.colors.surface,
-        borderRadius: df.shape.radiusSheet,
-      ),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(strings.upsellEyebrow, style: df.eyebrow),
-            SizedBox(height: df.spacing.sm),
-            Text(
-              strings.upsellTitle,
-              style: text.headlineSmall?.copyWith(color: df.colors.textPrimary),
-            ),
-            SizedBox(height: df.spacing.md),
-            for (final perk in resolvedPerks)
-              Padding(
-                padding: EdgeInsets.only(bottom: df.spacing.sm),
-                child: Row(
-                  children: [
-                    Icon(perk.icon, color: df.colors.brand.base, size: 22),
-                    SizedBox(width: df.spacing.md),
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '${perk.title}  ',
-                              style: text.titleSmall?.copyWith(
-                                color: df.colors.textPrimary,
-                              ),
-                            ),
-                            TextSpan(
-                              text: perk.body,
-                              style: text.bodySmall?.copyWith(
-                                color: df.colors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            SizedBox(height: df.spacing.md),
-            FilledButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                if (onCta != null) {
-                  onCta!();
-                } else if (paywallPresenter != null) {
-                  paywallPresenter!(context, placement: placement);
-                } else {
-                  DfPaywallLauncher.show(context, placement: placement);
-                }
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: df.colors.brand.base,
-                foregroundColor: df.colors.textOnBrand,
-                minimumSize: const Size.fromHeight(52),
-                shape: RoundedRectangleBorder(
-                  borderRadius: df.shape.radiusButton,
-                ),
-              ),
-              child: Text(trial?.startLabel ?? strings.upsellCta),
-            ),
-            Center(
-              child: TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  strings.upsellLater,
-                  style: TextStyle(color: df.colors.textTertiary),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

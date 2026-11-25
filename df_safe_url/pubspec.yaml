@@ -1,0 +1,13 @@
+name: df_safe_url
+description: Pure-Dart SSRF and safe URL validation guard with DNS resolution checks.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0

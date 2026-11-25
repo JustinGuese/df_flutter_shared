@@ -14,7 +14,7 @@ cd "$(dirname "$0")/.." || exit 1
 get_layer() {
   local pkg="$1"
   case "$pkg" in
-    df_theme|df_analytics_core|df_error_reporting|df_api|df_core_utils|df_device_id|df_file_download|df_audio_capture)
+    df_theme|df_analytics_core|df_error_reporting|df_api|df_core_utils|df_device_id|df_file_download|df_audio_capture|df_safe_url)
       echo 0
       ;;
     df_ui_widgets)

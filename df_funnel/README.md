@@ -149,7 +149,7 @@ if (unlocked) {
 ### Pro Widgets
 - **`DfProPill`**: Compact pill badge indicating premium features.
 - **`DfProHeroCard`**: Hero card showcasing Pro features with an upgrade CTA button.
-- **`DfUpsellSheet`**: Modal bottom sheet with built-in cooldown (`DfCooldown`) to prevent showing too frequently.
+- **`DfUpsellSheet`**: Modal bottom sheet or embedded sheet supporting honest pricing (`equalButton`), plan card (`DfUpsellPlan`), customizable copy, and built-in cooldown (`DfCooldown`).
 
 ---
 
