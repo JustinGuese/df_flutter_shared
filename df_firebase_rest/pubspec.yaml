@@ -12,6 +12,17 @@ dependencies:
     sdk: flutter
   http: ^1.2.0
   flutter_secure_storage: ^11.2.0
+  material_ui: ^1.11.1
+  flutter_riverpod: ^3.0.3
+  # Sibling packages are git deps on this repo's `main` — the exact description
+  # the apps use. A `path: ../df_x` here would reach a consuming app as a git
+  # dep pinned to a commit, which pub then refuses to unify with the app's own
+  # `ref: main`. tool/analyze_all.sh and CI redirect these to the checkout.
+  df_theme:
+    git:
+      url: https://github.com/JustinGuese/df_flutter_shared.git
+      path: df_theme
+      ref: main
 
 dev_dependencies:
   flutter_test:
