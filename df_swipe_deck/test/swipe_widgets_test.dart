@@ -157,5 +157,58 @@ void main() {
       await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
       expect(readFired, isTrue);
     });
+
+    testWidgets('icon and color overrides replace the defaults', (
+      tester,
+    ) async {
+      var likeFired = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DfSwipeActionBar(
+              onPass: () {},
+              onOpen: () {},
+              onLike: () => likeFired = true,
+              passIcon: Icons.check_rounded,
+              likeIcon: Icons.block_rounded,
+              openIcon: Icons.mail_outline_rounded,
+              likeColor: Colors.purple,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.favorite_rounded), findsNothing);
+      expect(find.byIcon(Icons.close_rounded), findsNothing);
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.mail_outline_rounded), findsOneWidget);
+      final like = tester.widget<Icon>(find.byIcon(Icons.block_rounded));
+      expect(like.color, Colors.purple);
+
+      await tester.tap(find.byIcon(Icons.block_rounded));
+      expect(likeFired, isTrue);
+    });
+  });
+
+  group('DfSwipeHint colors', () {
+    testWidgets('arrow colors can be overridden', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: Scaffold(
+              body: DfSwipeHint(
+                passColor: Colors.green,
+                likeColor: Colors.red,
+              ),
+            ),
+          ),
+        ),
+      );
+      final back = tester.widget<Icon>(find.byIcon(Icons.arrow_back_rounded));
+      final fwd = tester.widget<Icon>(find.byIcon(Icons.arrow_forward_rounded));
+      expect(back.color, Colors.green);
+      expect(fwd.color, Colors.red);
+    });
   });
 }

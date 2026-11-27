@@ -20,6 +20,11 @@ class DfSwipeActionBar extends StatelessWidget {
     this.controller,
     this.strings = const DfSwipeStrings(),
     this.enableHaptics = true,
+    this.passIcon,
+    this.likeIcon,
+    this.openIcon,
+    this.passColor,
+    this.likeColor,
   });
 
   final VoidCallback? onUndo;
@@ -30,6 +35,21 @@ class DfSwipeActionBar extends StatelessWidget {
   final DfSwipeDeckController? controller;
   final DfSwipeStrings strings;
   final bool enableHaptics;
+
+  /// Icon of the pass (left) button; defaults to a close mark.
+  final IconData? passIcon;
+
+  /// Icon of the like (right) button; defaults to a heart.
+  final IconData? likeIcon;
+
+  /// Icon of the open (up) button; defaults to an up arrow.
+  final IconData? openIcon;
+
+  /// Color of the pass button; defaults to the theme's error color.
+  final Color? passColor;
+
+  /// Color of the like button; defaults to the theme's success color.
+  final Color? likeColor;
 
   VoidCallback? get _undoAction => onUndo ?? controller?.undo;
   VoidCallback? get _passAction => onPass ?? controller?.pass;
@@ -63,8 +83,8 @@ class DfSwipeActionBar extends StatelessWidget {
             ),
           if (pass != null)
             _RoundAction(
-              icon: Icons.close_rounded,
-              color: df.colors.error.base,
+              icon: passIcon ?? Icons.close_rounded,
+              color: passColor ?? df.colors.error.base,
               size: 56,
               tooltip: strings.passTooltip,
               enableHaptics: enableHaptics,
@@ -72,7 +92,7 @@ class DfSwipeActionBar extends StatelessWidget {
             ),
           if (open != null)
             _RoundAction(
-              icon: Icons.arrow_upward_rounded,
+              icon: openIcon ?? Icons.arrow_upward_rounded,
               color: df.colors.brand.deep,
               size: 48,
               tooltip: strings.openTooltip,
@@ -81,8 +101,8 @@ class DfSwipeActionBar extends StatelessWidget {
             ),
           if (like != null)
             _RoundAction(
-              icon: Icons.favorite_rounded,
-              color: df.colors.success.base,
+              icon: likeIcon ?? Icons.favorite_rounded,
+              color: likeColor ?? df.colors.success.base,
               size: 56,
               tooltip: strings.likeTooltip,
               enableHaptics: enableHaptics,

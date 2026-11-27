@@ -58,8 +58,8 @@ Column(
 
 - **`DfSwipeDeck<T>`**: Wraps `flutter_card_swiper` with type-safe callbacks (`onLike`, `onPass`, `onOpen`, `onUndo`), up-swipe to open without advancing the card, restart key (`deckKey`), and haptic feedback.
 - **`DfSwipeDeckController`**: Programmatically trigger `like()`, `pass()`, `open()`, `undo()`, and `restart()`.
-- **`DfSwipeActionBar`**: Action bar with undo, pass, open, and like buttons styled using DF design tokens.
-- **`DfSwipeHint`**: Animated first-run nudging arrows that respect `MediaQuery.disableAnimationsOf`.
+- **`DfSwipeActionBar`**: Action bar with undo, pass, open, and like buttons styled using DF design tokens. `passIcon` / `likeIcon` / `openIcon` and `passColor` / `likeColor` override the defaults (close mark, heart, up arrow; error and success colors) when a deck's directions mean something else.
+- **`DfSwipeHint`**: Animated first-run nudging arrows that respect `MediaQuery.disableAnimationsOf`. `passColor` / `likeColor` override the arrow colors.
 - **`DfDeckProgressBar`**: Progress bar showing current card progress against the total.
 - **`interleaveEvery<T>`**: Pure utility function inserting ad or sponsor slots after every N items without placing one at the end.
 - **`DfSwipeStrings`**: Overridable copy for tooltips, hints, and progress readouts with English defaults and `{placeholder}` support.

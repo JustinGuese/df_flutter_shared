@@ -12,6 +12,8 @@ class DfSwipeHint extends StatefulWidget {
     super.key,
     this.strings = const DfSwipeStrings(),
     this.duration = const Duration(milliseconds: 1400),
+    this.passColor,
+    this.likeColor,
   });
 
   /// Strings used for pass and like labels.
@@ -19,6 +21,12 @@ class DfSwipeHint extends StatefulWidget {
 
   /// Duration of one back-and-forth bounce animation.
   final Duration duration;
+
+  /// Color of the left (pass) arrow; defaults to the theme's error color.
+  final Color? passColor;
+
+  /// Color of the right (like) arrow; defaults to the theme's success color.
+  final Color? likeColor;
 
   @override
   State<DfSwipeHint> createState() => _DfSwipeHintState();
@@ -71,7 +79,7 @@ class _DfSwipeHintState extends State<DfSwipeHint>
                   Icon(
                     Icons.arrow_back_rounded,
                     size: 16,
-                    color: df.colors.error.base,
+                    color: widget.passColor ?? df.colors.error.base,
                   ),
                   SizedBox(width: df.spacing.xs),
                   Text(widget.strings.passHint, style: style),
@@ -88,7 +96,7 @@ class _DfSwipeHintState extends State<DfSwipeHint>
                   Icon(
                     Icons.arrow_forward_rounded,
                     size: 16,
-                    color: df.colors.success.base,
+                    color: widget.likeColor ?? df.colors.success.base,
                   ),
                 ],
               ),
